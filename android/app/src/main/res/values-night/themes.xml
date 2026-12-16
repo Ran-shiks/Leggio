@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The "surface" token, dark. -->
+    <color name="leggio_window">#1A120D</color>
+    <style name="Theme.Leggio" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/leggio_window</item>
+    </style>
+</resources>

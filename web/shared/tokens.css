@@ -1,0 +1,216 @@
+/* Generated from docs/design/tokens.json; scripts/check-tokens.py keeps them equal. */
+@font-face {
+  font-family: Literata;
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+  src: url('fonts/Literata.woff2') format('woff2');
+}
+@font-face {
+  font-family: Roboto;
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('fonts/Roboto-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: Roboto;
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('fonts/Roboto-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: Roboto;
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url('fonts/Roboto-600.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: light dark;
+  --color-primary: #9a4a24;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #ffdcc8;
+  --color-on-primary-container: #3a1300;
+  --color-secondary: #5e6b3a;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #e2ebbe;
+  --color-on-secondary-container: #1b2200;
+  --color-surface: #fcf8f3;
+  --color-surface-container-low: #f8f1ea;
+  --color-surface-container: #f3ece4;
+  --color-surface-container-high: #ede5dc;
+  --color-surface-container-highest: #e7ded5;
+  --color-on-surface: #211a15;
+  --color-on-surface-variant: #52443b;
+  --color-outline: #857369;
+  --color-outline-variant: #d7c2b7;
+  --color-error: #b3261e;
+  --color-on-error: #ffffff;
+  --color-error-container: #f9dedc;
+  --color-on-error-container: #410e0b;
+  --color-success: #2e7d4f;
+  --reader-light-background: #fffcf7;
+  --reader-light-text: #211a15;
+  --reader-light-containerLow: #f8f5f0;
+  --reader-light-container: #f2eee9;
+  --reader-light-containerHigh: #ebe8e3;
+  --reader-light-containerHighest: #e4e1dc;
+  --reader-light-textVariant: #4d4742;
+  --reader-light-outline: #85807b;
+  --reader-light-outlineVariant: #d3cfca;
+  --reader-sepia-background: #f4ecd8;
+  --reader-sepia-text: #4e3b2a;
+  --reader-sepia-containerLow: #efe7d3;
+  --reader-sepia-container: #eae1ce;
+  --reader-sepia-containerHigh: #e5dcc8;
+  --reader-sepia-containerHighest: #e0d7c3;
+  --reader-sepia-textVariant: #6f5e4d;
+  --reader-sepia-outline: #998b78;
+  --reader-sepia-outlineVariant: #d3c9b5;
+  --reader-dark-background: #14110f;
+  --reader-dark-text: #ddd3c8;
+  --reader-dark-containerLow: #1a1715;
+  --reader-dark-container: #201d1a;
+  --reader-dark-containerHigh: #262220;
+  --reader-dark-containerHighest: #2c2825;
+  --reader-dark-textVariant: #b5aca3;
+  --reader-dark-outline: #837c75;
+  --reader-dark-outlineVariant: #3c3834;
+  --highlight-1: #f7c948;
+  --highlight-2: #8fcb7a;
+  --highlight-3: #7fb2e5;
+  --highlight-4: #f29bb8;
+  --highlight-5: #f5a55a;
+  --highlight-opacity-light: 0.45;
+  --highlight-opacity-sepia: 0.45;
+  --highlight-opacity-dark: 0.35;
+  --cover-placeholder-1: #e7d3c1;
+  --cover-placeholder-2: #d9c7a8;
+  --cover-placeholder-3: #c9d3b5;
+  --cover-placeholder-4: #e3c6bf;
+  --cover-placeholder-5: #d8ccc0;
+  --cover-placeholder-6: #c7d5cf;
+  --font-serif: Literata, Georgia, serif;
+  --font-sans: Roboto, system-ui, sans-serif;
+  --type-display-small-font: var(--font-sans);
+  --type-display-small-size: 36px;
+  --type-display-small-line: 44px;
+  --type-display-small-weight: 500;
+  --type-headline-small-font: var(--font-serif);
+  --type-headline-small-size: 24px;
+  --type-headline-small-line: 32px;
+  --type-headline-small-weight: 500;
+  --type-title-large-font: var(--font-serif);
+  --type-title-large-size: 22px;
+  --type-title-large-line: 28px;
+  --type-title-large-weight: 500;
+  --type-title-medium-font: var(--font-sans);
+  --type-title-medium-size: 16px;
+  --type-title-medium-line: 24px;
+  --type-title-medium-weight: 500;
+  --type-title-small-font: var(--font-sans);
+  --type-title-small-size: 14px;
+  --type-title-small-line: 20px;
+  --type-title-small-weight: 500;
+  --type-body-large-font: var(--font-sans);
+  --type-body-large-size: 16px;
+  --type-body-large-line: 24px;
+  --type-body-large-weight: 400;
+  --type-body-medium-font: var(--font-sans);
+  --type-body-medium-size: 14px;
+  --type-body-medium-line: 20px;
+  --type-body-medium-weight: 400;
+  --type-body-small-font: var(--font-sans);
+  --type-body-small-size: 12px;
+  --type-body-small-line: 16px;
+  --type-body-small-weight: 400;
+  --type-label-large-font: var(--font-sans);
+  --type-label-large-size: 14px;
+  --type-label-large-line: 20px;
+  --type-label-large-weight: 500;
+  --type-label-medium-font: var(--font-sans);
+  --type-label-medium-size: 12px;
+  --type-label-medium-line: 16px;
+  --type-label-medium-weight: 500;
+  --type-label-small-font: var(--font-sans);
+  --type-label-small-size: 11px;
+  --type-label-small-line: 16px;
+  --type-label-small-weight: 500;
+  --radius-label: 4px;
+  --radius-cover: 8px;
+  --radius-field: 8px;
+  --radius-card: 12px;
+  --radius-status-card: 16px;
+  --radius-selection-bar: 16px;
+  --radius-sheet-top: 28px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-xxl: 32px;
+  --space-xxxl: 48px;
+  --layout-screen-margin: 16px;
+  --layout-cover-gap: 12px;
+  --layout-min-touch: 48px;
+  --layout-grid-min-column: 104px;
+  --layout-continue-card-width: 280px;
+  --layout-qr-size: 192px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-primary: #ffb68f;
+    --color-on-primary: #562000;
+    --color-primary-container: #7a3410;
+    --color-on-primary-container: #ffdcc8;
+    --color-secondary: #c6d19f;
+    --color-on-secondary: #2f3610;
+    --color-secondary-container: #464e25;
+    --color-on-secondary-container: #e2ebbe;
+    --color-surface: #1a120d;
+    --color-surface-container-low: #221a15;
+    --color-surface-container: #271e19;
+    --color-surface-container-high: #322823;
+    --color-surface-container-highest: #3d332d;
+    --color-on-surface: #ede0d8;
+    --color-on-surface-variant: #d7c2b7;
+    --color-outline: #a08d82;
+    --color-outline-variant: #52443b;
+    --color-error: #ffb4ab;
+    --color-on-error: #690005;
+    --color-error-container: #8c1d18;
+    --color-on-error-container: #f9dedc;
+    --color-success: #8fd5a6;
+  }
+}
+
+/* The dark palette on demand, for pages that are dark in light mode too (server stopped). */
+.theme-dark {
+  color-scheme: dark;
+  --color-primary: #ffb68f;
+  --color-on-primary: #562000;
+  --color-primary-container: #7a3410;
+  --color-on-primary-container: #ffdcc8;
+  --color-secondary: #c6d19f;
+  --color-on-secondary: #2f3610;
+  --color-secondary-container: #464e25;
+  --color-on-secondary-container: #e2ebbe;
+  --color-surface: #1a120d;
+  --color-surface-container-low: #221a15;
+  --color-surface-container: #271e19;
+  --color-surface-container-high: #322823;
+  --color-surface-container-highest: #3d332d;
+  --color-on-surface: #ede0d8;
+  --color-on-surface-variant: #d7c2b7;
+  --color-outline: #a08d82;
+  --color-outline-variant: #52443b;
+  --color-error: #ffb4ab;
+  --color-on-error: #690005;
+  --color-error-container: #8c1d18;
+  --color-on-error-container: #f9dedc;
+  --color-success: #8fd5a6;
+}

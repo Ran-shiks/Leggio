@@ -1,0 +1,177 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 3 * * *' # every night: the slow emulator job runs too
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  ANDROID_PLATFORM: 'platforms;android-37.2'
+
+jobs:
+  web:
+    name: Web (lint, unit, browser tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # The browser tests start the Kotlin demo server (:server:run), so Gradle and the Android SDK are needed too.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Android platform
+        run: yes | sdkmanager --licenses >/dev/null || true; sdkmanager "$ANDROID_PLATFORM"
+      - run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+      - run: npm ci
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - name: Generated test books
+        run: |
+          python3 features/fixtures/make_fixtures.py
+          python3 features/fixtures/make_fixtures_t3.py
+          python3 features/fixtures/make_fixtures_ui.py
+      - name: Lint, unit tests, translations, design tokens
+        run: |
+          (cd web && npm run lint && npm run test:unit && npm run check:i18n)
+          python3 scripts/check-tokens.py
+          python3 scripts/check-android-strings.py
+      - name: Browser tests with the mock host
+        run: npm run test:bdd
+        working-directory: web
+      - name: Browser tests against the demo server
+        run: |
+          npm run test:t3
+          npm run test:t4
+          npm run test:t5
+          npm run test:gaps2
+          npm run test:phonecolours
+        working-directory: web
+      - name: Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: |
+            web/tests/test-results
+            web/tests/playwright-report
+          if-no-files-found: ignore
+
+  kotlin:
+    name: Android (build, domain and server tests, lint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4 # the Gradle build bundles the web reader (npm run build:all)
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Android platform
+        run: yes | sdkmanager --licenses >/dev/null || true; sdkmanager "$ANDROID_PLATFORM"
+      - run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+      - run: npm ci
+        working-directory: web
+      - run: python3 features/fixtures/make_fixtures.py
+      - name: Check (domain and server scenarios, unit tests, ktlint, lint)
+        run: ./gradlew check --console=plain
+        working-directory: android
+      - name: Debug APK
+        run: ./gradlew :app:assembleDebug --console=plain
+        working-directory: android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leggio-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
+      - name: Reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-reports
+          path: |
+            android/**/build/reports
+            android/**/build/test-results
+          if-no-files-found: ignore
+
+  emulator:
+    name: Android (screen tests on an emulator)
+    # Slow (15-25 minutes): not on every pull request, only on main, nightly and on demand.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Android platform
+        run: yes | sdkmanager --licenses >/dev/null || true; sdkmanager "$ANDROID_PLATFORM"
+      - run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+      - run: npm ci
+        working-directory: web
+      - run: |
+          python3 features/fixtures/make_fixtures.py
+          python3 features/fixtures/make_fixtures_t3.py
+          python3 features/fixtures/make_fixtures_ui.py
+      - name: Enable hardware acceleration (KVM)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Screen tests (connectedCheck)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: cd android && ./gradlew connectedCheck --console=plain
+      - name: Reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-test-reports
+          path: android/app/build/reports
+          if-no-files-found: ignore

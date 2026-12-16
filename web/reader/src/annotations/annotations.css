@@ -1,0 +1,272 @@
+/* Menus, dialogs and the docked annotations list. Colours and sizes come from web/shared/tokens.css. */
+.lg-menu,
+.lg-dialog,
+.lg-notice,
+.lg-panel {
+  position: fixed;
+  z-index: 1000;
+  background: var(--color-surface-container-high);
+  color: var(--color-on-surface);
+  border-radius: var(--radius-selection-bar);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-on-surface) 25%, transparent);
+  padding: var(--space-sm);
+  font: var(--type-body-medium-weight) var(--type-body-medium-size) / var(--type-body-medium-line)
+    var(--font-sans);
+}
+
+.lg-menu[hidden],
+.lg-dialog[hidden],
+.lg-notice[hidden],
+.lg-panel[hidden] {
+  display: none;
+}
+
+.lg-menu {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.lg-menu button,
+.lg-dialog button,
+.lg-panel button {
+  min-height: 36px;
+  margin: 2px;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lg-menu .icon-btn,
+.lg-panel .icon-btn {
+  margin: 0;
+  min-height: var(--layout-min-touch);
+  border-radius: 50%;
+}
+
+.lg-menu button[aria-pressed='true'] .lg-dot {
+  outline: 2px solid var(--color-on-surface);
+  outline-offset: 2px;
+}
+
+.lg-colours {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.lg-colours button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 48px;
+  padding: var(--space-xs);
+  color: var(--color-on-surface-variant);
+  font: var(--type-label-small-weight) var(--type-label-small-size) / var(--type-label-small-line)
+    var(--font-sans);
+}
+
+.lg-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+.lg-colours button[data-colour='1'] .lg-dot {
+  background: var(--highlight-1);
+}
+.lg-colours button[data-colour='2'] .lg-dot {
+  background: var(--highlight-2);
+}
+.lg-colours button[data-colour='3'] .lg-dot {
+  background: var(--highlight-3);
+}
+.lg-colours button[data-colour='4'] .lg-dot {
+  background: var(--highlight-4);
+}
+.lg-colours button[data-colour='5'] .lg-dot {
+  background: var(--highlight-5);
+}
+
+.lg-filters button[data-colour]::before,
+.lg-filters button[data-testid^='filter-colour-']::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--filter-dot, transparent);
+}
+.lg-filters button[data-testid='filter-colour-1'] {
+  --filter-dot: var(--highlight-1);
+}
+.lg-filters button[data-testid='filter-colour-2'] {
+  --filter-dot: var(--highlight-2);
+}
+.lg-filters button[data-testid='filter-colour-3'] {
+  --filter-dot: var(--highlight-3);
+}
+.lg-filters button[data-testid='filter-colour-4'] {
+  --filter-dot: var(--highlight-4);
+}
+.lg-filters button[data-testid='filter-colour-5'] {
+  --filter-dot: var(--highlight-5);
+}
+
+.lg-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: var(--space-sm) 0;
+}
+
+.lg-filters button {
+  min-height: 32px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-outline);
+}
+
+.lg-menu button[aria-pressed='true']:not(.icon-btn),
+.lg-panel button[aria-pressed='true'] {
+  background: var(--color-secondary-container);
+  color: var(--color-on-secondary-container);
+}
+
+.lg-dialog {
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, 90vw);
+  box-sizing: border-box;
+  border-radius: var(--radius-card);
+}
+
+.lg-dialog textarea {
+  display: block;
+  width: 100%;
+  min-height: 100px;
+  box-sizing: border-box;
+  padding: var(--space-sm);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-field);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font: inherit;
+}
+
+.lg-notice {
+  top: var(--space-md);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.lg-note-icon {
+  position: fixed;
+  z-index: 900;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+html[data-env='web'] .lg-note-icon {
+  border: 1px solid var(--color-outline);
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+/* Margin notes view: the cards stand in for the icons. */
+html[data-reader-view='margin'] .lg-icons {
+  display: none;
+}
+
+.lg-panel {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(380px, 100%);
+  overflow-y: auto;
+  border-radius: 0;
+  background: var(--color-surface-container);
+  box-shadow: none;
+  border-left: 1px solid var(--color-outline-variant);
+}
+
+/* Docked beside the text (list view, 1200 px and up): below the top bar, 360 px. */
+.lg-panel[data-docked='true'] {
+  top: 65px;
+  bottom: var(--bar-height, 0px);
+  width: 360px;
+}
+
+.lg-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: var(--type-title-medium-weight) var(--type-title-medium-size) var(--font-sans);
+}
+
+.lg-entry {
+  margin-bottom: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+[data-testid='entry-meta'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-xs);
+  color: var(--color-on-surface-variant);
+  font: var(--type-label-small-weight) var(--type-label-small-size) var(--font-sans);
+}
+
+[data-testid='entry-dot'] {
+  width: 12px;
+  height: 12px;
+  margin-right: var(--space-xs);
+  border-radius: 50%;
+  background: var(--color-outline);
+}
+
+[data-testid='entry-title'] {
+  margin-top: var(--space-sm);
+}
+
+.lg-entry[data-kind='highlight'] [data-testid='entry-title'] {
+  font-family: var(--font-serif);
+  font-size: var(--type-body-large-size);
+  line-height: var(--type-body-large-line);
+}
+
+.lg-entry[data-kind='bookmark'] [data-testid='entry-title'] {
+  font-weight: 500;
+}
+
+[data-testid='entry-note'] {
+  margin-top: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+[data-testid='entry-warning'] {
+  color: var(--color-error);
+}
+
+[data-testid='quote-view'] {
+  margin: var(--space-sm) 0;
+  padding: var(--space-sm);
+  background: var(--color-surface-container);
+  border-radius: var(--radius-field);
+}

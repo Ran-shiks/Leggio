@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_off_title">Server spento</string>
+    <string name="server_on_title">Server attivo</string>
+    <string name="server_uptime">da %1$d min</string>
+    <string name="server_start_button">Avvia il server</string>
+    <string name="server_stop_button">Ferma il server</string>
+    <string name="server_copy_address">Copia l\'indirizzo</string>
+    <string name="server_address_copied">Indirizzo copiato</string>
+    <plurals name="server_devices_connected">
+        <item quantity="one">%d dispositivo collegato</item>
+        <item quantity="other">%d dispositivi collegati</item>
+    </plurals>
+    <string name="manage_group">Gestione</string>
+    <string name="devices_summary_none">Nessun dispositivo</string>
+    <string name="devices_summary_approved">%1$d approvati</string>
+    <string name="devices_summary_connected">%1$d approvati · %2$d collegati</string>
+    <string name="guests_summary_none">Nessun ospite</string>
+    <plurals name="guests_summary">
+        <item quantity="one">%d ospite</item>
+        <item quantity="other">%d ospiti</item>
+    </plurals>
+    <string name="backup_summary_last">Ultimo: %1$s</string>
+    <string name="backup_summary_never">Nessun backup</string>
+    <string name="settings_summary">Porta %1$d · stop dopo %2$d min</string>
+
+    <string name="settings_group_connection">Connessione</string>
+    <string name="settings_group_saving">Risparmio</string>
+    <string name="settings_group_limits">Limiti</string>
+    <string name="settings_group_backup">Backup</string>
+    <string name="settings_label_port">Porta</string>
+    <string name="settings_help_port">Usata dal prossimo avvio del server</string>
+    <string name="settings_label_idle">Spegnimento automatico</string>
+    <string name="settings_help_idle">Il server si ferma se nessuno lo usa</string>
+    <string name="settings_label_clients">Dispositivi collegati insieme</string>
+    <string name="settings_label_upload">Caricamento massimo</string>
+    <string name="settings_label_reminder">Promemoria backup</string>
+    <string name="settings_help_reminder">Ti ricorda di salvare una copia</string>
+    <string name="settings_label_every">Ogni</string>
+    <string name="settings_unit_min">min</string>
+    <string name="settings_unit_mb">MB</string>
+    <string name="settings_unit_days">giorni</string>
+    <string name="settings_error_port">Tra 1024 e 65535</string>
+    <string name="settings_error_idle_timeout">Tra 5 e 240 minuti</string>
+    <string name="settings_error_max_clients">Tra 1 e 20 dispositivi</string>
+    <string name="settings_error_max_upload">Tra 10 e 2000 MB</string>
+    <string name="settings_error_reminder_days">Tra 1 e 365 giorni</string>
+    <string name="settings_error_empty">Inserisci un numero</string>
+    <string name="discard_title">Scartare le modifiche?</string>
+    <string name="discard_confirm">Scarta</string>
+    <string name="discard_keep">Continua a modificare</string>
+
+    <string name="approval_admin_help">Può fare tutto tranne approvare</string>
+    <string name="approval_expires">Scade tra %1$s</string>
+
+    <string name="device_menu_title">Azioni del dispositivo</string>
+    <string name="device_connected_dot">Collegato ora</string>
+    <string name="device_guest_of">Ospite: %1$s</string>
+
+    <string name="guest_detail_shared_shelves">Scaffali condivisi</string>
+    <string name="guest_detail_permissions">Permessi</string>
+    <string name="guest_detail_devices">Dispositivi</string>
+    <string name="guest_delete_button">Elimina ospite</string>
+
+    <string name="backup_last_card">Ultimo backup</string>
+    <string name="backup_never_card">Nessun backup finora</string>
+    <string name="backup_create_button">Crea backup</string>
+    <string name="backup_restore_button">Ripristina da file</string>
+
+    <string name="book_details_title">Dettagli del libro</string>
+    <string name="book_change_cover">Cambia copertina</string>
+
+    <plurals name="shelf_count_books">
+        <item quantity="one">%d libro</item>
+        <item quantity="other">%d libri</item>
+    </plurals>
+    <string name="shelves_empty_hint">Non ci sono ancora scaffali. Creane uno con Nuovo scaffale.</string>
+    <string name="shelf_new_button">Nuovo scaffale</string>
+    <string name="shelves_reorder">Riordina</string>
+    <string name="shelves_reorder_done">Fine</string>
+    <string name="shelf_move_up_desc">Sposta su</string>
+    <string name="shelf_move_down_desc">Sposta giù</string>
+    <string name="shelf_rename_title">Rinomina scaffale</string>
+    <string name="shelf_new_title">Nuovo scaffale</string>
+    <string name="shelf_name_label">Nome</string>
+    <string name="shelf_options">Azioni dello scaffale</string>
+</resources>

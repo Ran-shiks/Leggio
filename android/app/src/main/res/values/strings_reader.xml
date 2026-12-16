@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reader_back">Back</string>
+    <string name="reader_back_library">Back to library</string>
+    <string name="reader_contents">Contents</string>
+    <string name="reader_display_settings">Display settings</string>
+    <string name="reader_display_symbol" translatable="false">Aa</string>
+</resources>

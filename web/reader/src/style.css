@@ -1,0 +1,1052 @@
+@import '../../shared/tokens.css';
+@import '../../shared/stopped.css';
+
+/* Reading theme of the bars: Light, Sepia or Dark from the tokens, set by applyTheme on <html>. */
+:root {
+  /* The book pages are iframes without a colour scheme: a different one on the page would give them an opaque canvas. */
+  color-scheme: normal;
+  --reading-bg: var(--reader-light-background);
+  --reading-fg: var(--reader-light-text);
+  --reading-container-low: var(--reader-light-containerLow);
+  --reading-container: var(--reader-light-container);
+  --reading-container-high: var(--reader-light-containerHigh);
+  --reading-container-highest: var(--reader-light-containerHighest);
+  --reading-variant: var(--reader-light-textVariant);
+  --reading-outline: var(--reader-light-outline);
+  --reading-outline-variant: var(--reader-light-outlineVariant);
+}
+
+:root[data-reading-theme='sepia'] {
+  --reading-bg: var(--reader-sepia-background);
+  --reading-fg: var(--reader-sepia-text);
+  --reading-container-low: var(--reader-sepia-containerLow);
+  --reading-container: var(--reader-sepia-container);
+  --reading-container-high: var(--reader-sepia-containerHigh);
+  --reading-container-highest: var(--reader-sepia-containerHighest);
+  --reading-variant: var(--reader-sepia-textVariant);
+  --reading-outline: var(--reader-sepia-outline);
+  --reading-outline-variant: var(--reader-sepia-outlineVariant);
+}
+
+:root[data-reading-theme='dark'] {
+  --reading-bg: var(--reader-dark-background);
+  --reading-fg: var(--reader-dark-text);
+  --reading-container-low: var(--reader-dark-containerLow);
+  --reading-container: var(--reader-dark-container);
+  --reading-container-high: var(--reader-dark-containerHigh);
+  --reading-container-highest: var(--reader-dark-containerHighest);
+  --reading-variant: var(--reader-dark-textVariant);
+  --reading-outline: var(--reader-dark-outline);
+  --reading-outline-variant: var(--reader-dark-outlineVariant);
+}
+
+/* PC reader: all the chrome (bars, panels, menus, cards) takes the READING theme, not the OS scheme.
+   The surface tokens are re-derived from the reading background and text, so every rule that uses them follows,
+   with the contrast of the reading theme itself. The phone bottom bar (a web surface on the reading page, under the
+   native top bar) takes the same remap, scoped to the bar; the other phone surfaces keep their own tokens. */
+html[data-chrome='pc'],
+.bar.bar-phone {
+  --color-surface: var(--reading-bg);
+  --color-on-surface: var(--reading-fg);
+  --color-on-surface-variant: var(--reading-variant);
+  --color-outline: var(--reading-outline);
+  --color-outline-variant: var(--reading-outline-variant);
+  --color-surface-container-low: var(--reading-container-low);
+  --color-surface-container: var(--reading-container);
+  --color-surface-container-high: var(--reading-container-high);
+  --color-surface-container-highest: var(--reading-container-highest);
+  --color-primary: var(--reading-fg);
+  --color-on-primary: var(--reading-bg);
+  --color-primary-container: var(--reading-container-highest);
+  --color-on-primary-container: var(--reading-fg);
+  --color-secondary-container: var(--reading-container-highest);
+  --color-on-secondary-container: var(--reading-fg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font: var(--type-body-medium-weight) var(--type-body-medium-size) / var(--type-body-medium-line)
+    var(--font-sans);
+  background: var(--reading-bg);
+  color: var(--reading-fg);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--layout-min-touch);
+  min-height: var(--layout-min-touch);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.icon-btn svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+.icon-btn[aria-pressed='true'] {
+  color: var(--color-primary);
+}
+
+.icon-aa::before {
+  content: 'Aa';
+  font: var(--type-title-medium-weight) var(--type-title-medium-size) var(--font-serif);
+}
+
+#app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--reading-bg);
+  color: var(--reading-fg);
+}
+
+/* The reading area: available-area is what is left for the book, reading-column the page inside it (US-3.16). */
+.reading-area {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  container-type: inline-size;
+}
+
+[data-testid='reader-view'] {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.reading-column {
+  width: 100%;
+  min-width: 0;
+  position: relative;
+}
+
+button,
+.icon-button {
+  font: inherit;
+  color: var(--color-primary);
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- top bar (PC) ---------- */
+
+.topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 64px;
+  padding: 0 var(--space-lg);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.topbar .text-icon[data-testid='help-button'] {
+  font-family: var(--font-sans);
+  font-size: var(--type-title-medium-size);
+}
+
+.topbar .spacer {
+  flex: 1;
+}
+
+.topbar .icon-button,
+.topbar .text-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--layout-min-touch);
+  height: var(--layout-min-touch);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.topbar .text-icon {
+  font-family: var(--font-serif);
+  font-size: var(--type-title-large-size);
+}
+
+.topbar .icon-button:hover,
+.topbar .text-icon:hover {
+  background: var(--color-surface-container-high);
+}
+
+.topbar-title {
+  min-width: 0;
+}
+
+.topbar-title h1 {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-serif);
+  font-size: var(--type-title-large-size);
+  line-height: var(--type-title-large-line);
+  font-weight: var(--type-title-large-weight);
+  color: var(--color-on-surface);
+}
+
+.topbar-title h1 span + span {
+  font-family: var(--font-sans);
+  font-size: var(--type-body-medium-size);
+  font-weight: 400;
+  color: var(--color-on-surface-variant);
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--color-outline);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.segmented button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 40px;
+  padding: 0 var(--space-lg);
+  border: 0;
+  background: transparent;
+  color: var(--color-on-surface);
+  font-size: var(--type-label-large-size);
+  font-weight: var(--type-label-large-weight);
+  cursor: pointer;
+}
+
+.segmented button + button {
+  border-left: 1px solid var(--color-outline);
+}
+
+.segmented button .icon {
+  display: none;
+  width: 18px;
+  height: 18px;
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+.segmented button[aria-pressed='true'] .icon {
+  display: block;
+}
+
+.overlay-toggles,
+.lg-overlay-toggles {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.overlay-toggles button {
+  min-height: 40px;
+  padding: 0 var(--space-lg);
+  border: 0;
+  border-radius: var(--radius-field);
+  background: transparent;
+  color: var(--color-on-surface);
+  font-size: var(--type-label-large-size);
+  font-weight: var(--type-label-large-weight);
+  cursor: pointer;
+}
+
+.overlay-toggles button[aria-pressed='true'] {
+  background: var(--color-secondary-container);
+  color: var(--color-on-secondary-container);
+}
+
+/* The margin does not fit below 1100 px: the list view is the only one, so there is nothing to toggle. */
+@media (max-width: 1099px) {
+  .segmented {
+    display: none;
+  }
+}
+
+/* ---------- bottom bar ---------- */
+
+.bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: 48px;
+  padding: var(--space-xs) var(--space-md);
+  border-top: 1px solid var(--color-outline-variant);
+  background: var(--color-surface);
+  color: var(--color-on-surface-variant);
+}
+
+.bar button {
+  min-width: 48px;
+  min-height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.bar button[aria-pressed='true'] {
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+/* PC bottom bar: thin slider in primary over the "42% · Cap. 7 · ..." line, icon buttons on the right. */
+.bar-pc > .bar-center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.bar-pc input[type='range'] {
+  width: 100%;
+  height: 4px;
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.bar-pc .bottom-line {
+  font-size: var(--type-body-small-size);
+  color: var(--color-on-surface-variant);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- side panels (contents, search, settings) ---------- */
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0 var(--space-sm) 0 var(--layout-screen-margin);
+  min-height: 56px;
+  border-bottom: 1px solid color-mix(in srgb, var(--reading-fg) 12%, transparent);
+}
+
+.top-bar h1 {
+  flex: 1;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--type-title-large-weight) var(--type-title-large-size) / var(--type-title-large-line)
+    var(--font-serif);
+}
+
+/* On the phone the top bar is native (ReaderScreen); its icons click these buttons. */
+html[data-env='android'] .top-bar {
+  display: none;
+}
+
+html[data-env='android'] .bar > [data-testid='prev-page'],
+html[data-env='android'] .bar > [data-testid='next-page'] {
+  display: none;
+}
+
+.bar.bar-phone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0 var(--layout-screen-margin) env(safe-area-inset-bottom, 0px);
+  gap: 0 var(--space-xs);
+}
+
+/* Immersive reading hides the system bars: keep the controls out of the gesture area at the screen bottom. */
+html[data-env='android'] .bar.bar-phone {
+  padding-bottom: calc(var(--space-lg) + env(safe-area-inset-bottom, 0px));
+}
+
+/* Bookmark, note and annotations buttons: 48 px touch targets,. */
+.bar-phone > .icon-btn {
+  min-width: var(--layout-min-touch);
+  min-height: var(--layout-min-touch);
+  color: var(--reading-fg);
+}
+
+.bar-phone > .bar-info {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-sm);
+  color: color-mix(in srgb, var(--reading-fg) 75%, transparent);
+  font: var(--type-body-small-weight) var(--type-body-small-size) / var(--type-body-small-line)
+    var(--font-sans);
+}
+
+.bar-phone > button {
+  min-width: var(--layout-min-touch);
+  min-height: var(--layout-min-touch);
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.bar-phone > [data-testid='prev-page'],
+.bar-phone > [data-testid='next-page'] {
+  order: 5;
+  font-size: var(--type-title-large-size);
+}
+
+.bar-phone > [data-testid='progress-slider'] {
+  flex: 1 0 100%;
+  margin: 0;
+  height: var(--layout-min-touch);
+  min-height: var(--layout-min-touch);
+  accent-color: var(--color-primary);
+}
+
+.bar-phone > .bar-info {
+  min-height: var(--layout-min-touch);
+  align-items: center;
+}
+
+/* Panels: a side panel on the PC, a bottom sheet on the phone. */
+.panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 48px;
+  width: min(360px, 100%);
+  overflow: auto;
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+  border-left: 1px solid var(--color-outline-variant);
+  z-index: 10;
+  padding: var(--space-sm) var(--space-lg);
+  box-sizing: border-box;
+  font: var(--type-body-medium-weight) var(--type-body-medium-size) / var(--type-body-medium-line)
+    var(--font-sans);
+}
+
+.topbar ~ .panel {
+  top: 64px;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.sheet-grip {
+  display: none;
+}
+
+html[data-env='android'] .panel {
+  background: var(--color-surface-container-high);
+}
+
+html[data-env='android'] .panel,
+html[data-env='android'] .lg-panel {
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: auto;
+  height: 50%;
+  border: 0;
+  border-radius: var(--radius-sheet-top) var(--radius-sheet-top) 0 0;
+  box-shadow: 0 -2px 8px color-mix(in srgb, var(--color-on-surface) 20%, transparent);
+  transition: height 0.2s;
+}
+
+html[data-env='android'] .lg-panel[data-expanded='true'] {
+  height: 92%;
+}
+
+html[data-env='android'] .sheet-grip {
+  display: block;
+  width: 32px;
+  height: 4px;
+  min-height: 0;
+  margin: 0 auto var(--space-sm);
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--color-outline-variant);
+}
+
+html[data-env='android'] button.sheet-grip {
+  box-sizing: content-box;
+  padding: var(--space-sm) 0;
+  background-clip: content-box;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.panel-head h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--type-title-large-size);
+  font-weight: var(--type-title-large-weight);
+}
+
+.panel button {
+  min-height: 36px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-outline);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.panel ul,
+.panel ol {
+  list-style: none;
+  padding-left: var(--space-md);
+}
+
+.panel li > button {
+  border: 0;
+  background: none;
+  color: var(--color-on-surface);
+  text-align: left;
+  padding: var(--space-sm) 0;
+  cursor: pointer;
+}
+
+.panel [data-current='true'] > button {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.panel .setting-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+  margin: var(--space-md) 0;
+}
+
+.panel .setting-row > span {
+  flex: 1 0 100%;
+  font: var(--type-label-large-weight) var(--type-label-large-size) var(--font-sans);
+  color: var(--color-on-surface-variant);
+}
+
+.panel .setting-row button {
+  min-height: 36px;
+  padding: 0 var(--space-lg);
+  border: 1px solid var(--color-outline);
+  border-radius: 18px;
+  background: none;
+  cursor: pointer;
+}
+
+.panel .setting-row input[type='number'] {
+  width: 96px;
+  min-height: 36px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-field);
+  background: none;
+  color: inherit;
+}
+
+.panel [aria-pressed='true'],
+.panel [aria-checked='true'] {
+  background: var(--color-secondary-container);
+  color: var(--color-on-secondary-container);
+  border-color: transparent;
+}
+
+html[data-env='web'] .panel .setting-row > span {
+  font-size: var(--type-label-medium-size);
+  color: var(--color-primary);
+}
+
+html[data-env='web'] .panel [aria-pressed='true'],
+html[data-env='web'] .panel [aria-checked='true'] {
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+[data-testid='search-result'] {
+  cursor: pointer;
+  padding: var(--space-sm) 0;
+}
+
+[data-testid='search-result-location'] {
+  font-size: var(--type-body-small-size);
+  color: var(--color-on-surface-variant);
+}
+
+[data-testid='time-left'] {
+  font-size: var(--type-body-small-size);
+}
+
+/* ---------- layouts ---------- */
+
+/* PC: the column is a share of the available area (default: follows the window, 620 px up to 1000 px). The area
+   leaves 48 px + 320 px free for the notes in the Margin notes view and 360 px for the docked panel in the List view,
+   so nothing overlaps. */
+/* List view: the docked annotations panel (360 px, fixed, below the top bar, above the bottom bar) takes the right
+   column only while it is open; the bars keep the full width and nothing is reserved when it is closed. */
+#app:has(~ [data-testid='annotations-panel'][data-docked='true']:not([hidden])) .reading-area {
+  margin-right: 360px;
+}
+
+#app:has(~ [data-testid='annotations-panel'][data-docked='true']:not([hidden])) > .panel {
+  right: 360px;
+}
+
+@media (pointer: fine) {
+  html[data-chrome='pc'] .reading-column {
+    width: min(100cqw, clamp(620px, 55vw, 1000px));
+  }
+
+  #app[data-reading-width='narrow'] {
+    --reading-share: 33cqw;
+  }
+
+  #app[data-reading-width='medium'] {
+    --reading-share: 55cqw;
+  }
+
+  #app[data-reading-width='wide'] {
+    --reading-share: 78cqw;
+  }
+
+  #app[data-reading-width='full'] {
+    --reading-share: 100cqw;
+  }
+
+  html[data-chrome='pc'] #app[data-reading-width] .reading-column {
+    width: min(100cqw, max(480px, var(--reading-share)));
+  }
+
+  /* Margin notes view: text column, 48 px gap, notes column 320 px. */
+  #app[data-view='margin'] .reading-area {
+    margin: 0 calc(var(--space-xl) + 48px + 320px) 0 var(--space-xl);
+  }
+}
+
+.radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.margin-notes {
+  position: fixed;
+  z-index: 20;
+  width: 320px;
+  pointer-events: none;
+  clip-path: inset(0 0 0 -48px);
+}
+
+.margin-notes[hidden] {
+  display: none;
+}
+
+.margin-card {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  padding: var(--space-md) var(--space-lg);
+  border: 2px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-container);
+  color: var(--color-on-surface);
+  pointer-events: auto;
+}
+
+.margin-card[data-readonly='true'] {
+  background: var(--color-surface);
+  border: 1px dashed var(--color-outline);
+}
+
+.margin-card[data-editing='true'] {
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary);
+}
+
+.margin-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--type-body-small-size);
+  color: var(--color-on-surface-variant);
+}
+
+.margin-name {
+  flex: 1;
+}
+
+.margin-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.margin-lock .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.margin-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--note-colour);
+}
+
+.margin-card[data-readonly='true'] .margin-dot {
+  opacity: 0.6;
+}
+
+.margin-text {
+  margin: var(--space-sm) 0 0;
+  font-size: var(--type-body-medium-size);
+  line-height: var(--type-body-medium-line);
+  overflow-wrap: anywhere;
+}
+
+.margin-actions,
+.margin-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+  margin-top: var(--space-sm);
+}
+
+.margin-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  cursor: pointer;
+}
+
+.margin-card textarea {
+  display: block;
+  width: 100%;
+  min-height: 88px;
+  margin-top: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-field);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+.margin-hint {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--type-body-small-size);
+  color: var(--color-on-surface-variant);
+}
+
+.margin-buttons button {
+  min-height: 40px;
+  padding: 0 var(--space-lg);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: var(--type-label-large-size);
+  font-weight: var(--type-label-large-weight);
+  cursor: pointer;
+}
+
+.margin-buttons button.primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.margin-line {
+  position: absolute;
+  left: -48px;
+  width: 48px;
+  border-top: 2px solid var(--note-colour);
+  border-right: 2px solid var(--note-colour);
+  pointer-events: none;
+}
+
+.margin-line[data-readonly='true'] {
+  border-top-style: dashed;
+  border-right-style: dashed;
+  opacity: 0.6;
+}
+
+/* ---------- toasts, strips, full-page messages ---------- */
+
+.pc-banner,
+.pc-offer {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  background: var(--color-surface-container-highest);
+  color: var(--color-on-surface);
+  border-radius: var(--radius-card);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-on-surface) 25%, transparent);
+  padding: var(--space-sm) var(--space-lg);
+  font-size: var(--type-body-medium-size);
+}
+
+.pc-banner {
+  top: var(--space-sm);
+}
+
+.pc-offer {
+  bottom: 64px;
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.pc-offer button {
+  min-height: 36px;
+  padding: 0 var(--space-md);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-primary);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pc-offer [data-testid='offer-go'] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.pc-banner[hidden] {
+  display: none;
+}
+
+/* "Connection lost": the same thin strip. */
+[data-testid='connection-banner'] {
+  top: 64px;
+  left: 0;
+  right: 0;
+  transform: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  border-radius: 0;
+  box-shadow: none;
+  padding: var(--space-xs) var(--space-lg);
+  font-size: var(--type-body-small-size);
+}
+
+[data-testid='connection-banner'][hidden] {
+  display: none;
+}
+
+[data-testid='connection-banner'] .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.pc-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  font-size: var(--type-body-large-size);
+  font: var(--type-body-large-weight) var(--type-body-large-size) var(--font-sans);
+}
+
+/* "Phone not reachable": a thin strip under the top bar, full width. */
+.pc-offline {
+  position: fixed;
+  top: 64px;
+  left: 0;
+  right: 0;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  pointer-events: none;
+}
+
+.pc-offline .pc-banner {
+  position: static;
+  transform: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-lg);
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--color-surface-container-highest);
+  font-size: var(--type-body-small-size);
+  line-height: var(--type-body-small-line);
+}
+
+.pc-offline .pc-banner .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.pc-offline .pc-banner[hidden] {
+  display: none;
+}
+
+.pc-sync-status {
+  text-align: center;
+  font-size: var(--type-body-small-size);
+  color: var(--color-on-surface-variant);
+}
+
+.pc-idle {
+  top: 100px;
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+/* ---------- shortcut help (US-3.15) ---------- */
+
+.shortcut-help {
+  width: min(480px, 90vw);
+  padding: var(--space-xl);
+  border: 0;
+  border-radius: 28px;
+  background: var(--color-surface-container-high);
+  color: var(--color-on-surface);
+}
+
+.shortcut-help::backdrop {
+  background: color-mix(in srgb, var(--color-on-surface) 40%, transparent);
+}
+
+.shortcut-help h2 {
+  margin: 0 0 var(--space-md);
+  font-family: var(--font-serif);
+  font-size: var(--type-title-large-size);
+  font-weight: var(--type-title-large-weight);
+}
+
+.shortcut-help dl {
+  margin: 0 0 var(--space-lg);
+}
+
+.shortcut-help dl > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  min-height: 36px;
+}
+
+.shortcut-help dt {
+  flex: 0 0 130px;
+  white-space: nowrap;
+}
+
+.shortcut-help dd {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+}
+
+.shortcut-help kbd {
+  display: inline-block;
+  min-width: 24px;
+  padding: 2px var(--space-sm);
+  border: 1px solid var(--color-outline);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-label);
+  background: var(--color-surface);
+  font-family: var(--font-sans);
+  font-size: var(--type-label-medium-size);
+  text-align: center;
+}
+
+.shortcut-help button {
+  min-height: 40px;
+  padding: 0 var(--space-lg);
+  border: 1px solid var(--color-outline);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+/* US-1.17: the reader zooms by itself (pinch handler); the browser must not zoom the page. */
+html {
+  touch-action: pan-x pan-y;
+}
+
+/* Phone bar: slider, then the reading info on its own line, then the row of 48 px buttons. */
+.bar-phone > .bar-info {
+  flex: 1 1 100%;
+  min-height: 32px;
+}
+
+/* Six 48 px buttons fit on a 320 px screen: no gap, the row shares what is left. */
+.bar.bar-phone {
+  column-gap: 0;
+  padding-inline: var(--space-sm);
+}
+
+.bar-phone > .icon-btn {
+  flex: 1 0 var(--layout-min-touch);
+}

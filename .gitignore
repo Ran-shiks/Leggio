@@ -1,0 +1,30 @@
+# Android / Gradle
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+*.apk
+*.aab
+*.keystore
+android/app/src/main/assets/web/
+
+# Web
+node_modules/
+dist/
+playwright-report/
+test-results/
+
+features/fixtures/generated/
+
+# OS
+.DS_Store
+Thumbs.db
+android/.kotlin/
+
+# playwright-bdd generated specs
+.features-gen/
+__pycache__/
+# Generated test books (made by scripts in features/fixtures)
+features/fixtures/generated/

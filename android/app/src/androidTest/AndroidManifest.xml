@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Serves the fixtures as content:// Uris, like a document provider would (picker and share tests). -->
+        <provider
+            android:name="app.leggio.test.FixtureProvider"
+            android:authorities="app.leggio.test.fixtures"
+            android:exported="true" />
+    </application>
+</manifest>

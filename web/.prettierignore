@@ -1,0 +1,7 @@
+node_modules
+dist
+reader/vendor
+.features-gen
+playwright-report
+test-results
+package-lock.json

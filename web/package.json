@@ -1,0 +1,36 @@
+{
+  "name": "leggio-web",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "reader",
+    "library",
+    "tests"
+  ],
+  "scripts": {
+    "build": "npm run build -w reader",
+    "build:all": "npm run build -w reader && npm run build -w library",
+    "lint": "eslint . && prettier --check .",
+    "test": "npm run test:unit && npm run test:bdd",
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "test:unit": "vitest run",
+    "test:bdd": "npm run test -w tests",
+    "test:t3": "npm run build:all && cd tests && bddgen -c playwright.t3.config.ts && playwright test -c playwright.t3.config.ts",
+    "test:t4": "npm run build:all && cd tests && bddgen -c playwright.t4.config.ts && playwright test -c playwright.t4.config.ts",
+    "test:gaps2": "npm run build:all && cd tests && playwright test -c playwright.gaps2.config.ts",
+    "test:phonecolours": "npm run build:all && cd tests && playwright test -c playwright.phonecolours.config.ts",
+    "test:t5": "npm run build:all && cd tests && bddgen -c playwright.t5.config.ts && playwright test -c playwright.t5.config.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "eslint": "^10.17.0",
+    "playwright": "^1.66.0",
+    "playwright-bdd": "^9.2.1",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  }
+}

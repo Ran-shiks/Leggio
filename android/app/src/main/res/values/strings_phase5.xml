@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Phase 5 of the UI redesign: server and management screens -->
+    <string name="server_off_title">Server off</string>
+    <string name="server_on_title">Server on</string>
+    <string name="server_uptime">for %1$d min</string>
+    <string name="server_start_button">Start server</string>
+    <string name="server_stop_button">Stop server</string>
+    <string name="server_copy_address">Copy address</string>
+    <string name="server_address_copied">Address copied</string>
+    <plurals name="server_devices_connected">
+        <item quantity="one">%d device connected</item>
+        <item quantity="other">%d devices connected</item>
+    </plurals>
+    <string name="manage_group">Management</string>
+    <string name="devices_summary_none">No devices yet</string>
+    <string name="devices_summary_approved">%1$d approved</string>
+    <string name="devices_summary_connected">%1$d approved · %2$d connected</string>
+    <string name="guests_summary_none">No guests yet</string>
+    <plurals name="guests_summary">
+        <item quantity="one">%d guest</item>
+        <item quantity="other">%d guests</item>
+    </plurals>
+    <string name="backup_summary_last">Last: %1$s</string>
+    <string name="backup_summary_never">Never backed up</string>
+    <string name="settings_summary">Port %1$d · stops after %2$d min</string>
+
+    <string name="settings_group_connection">Connection</string>
+    <string name="settings_group_saving">Power saving</string>
+    <string name="settings_group_limits">Limits</string>
+    <string name="settings_group_backup">Backup</string>
+    <string name="settings_label_port">Port</string>
+    <string name="settings_help_port">Used the next time the server starts</string>
+    <string name="settings_label_idle">Automatic shutdown</string>
+    <string name="settings_help_idle">The server stops if nobody uses it</string>
+    <string name="settings_label_clients">Devices connected at once</string>
+    <string name="settings_label_upload">Largest upload</string>
+    <string name="settings_label_reminder">Backup reminder</string>
+    <string name="settings_help_reminder">Reminds you to save a copy</string>
+    <string name="settings_label_every">Every</string>
+    <string name="settings_unit_min">min</string>
+    <string name="settings_unit_mb">MB</string>
+    <string name="settings_unit_days">days</string>
+    <string name="settings_error_port">Between 1024 and 65535</string>
+    <string name="settings_error_idle_timeout">Between 5 and 240 minutes</string>
+    <string name="settings_error_max_clients">Between 1 and 20 devices</string>
+    <string name="settings_error_max_upload">Between 10 and 2000 MB</string>
+    <string name="settings_error_reminder_days">Between 1 and 365 days</string>
+    <string name="settings_error_empty">Enter a number</string>
+    <string name="discard_title">Discard changes?</string>
+    <string name="discard_confirm">Discard</string>
+    <string name="discard_keep">Keep editing</string>
+
+    <string name="approval_admin_help">Can do everything except approve</string>
+    <string name="approval_expires">Expires in %1$s</string>
+
+    <string name="device_menu_title">Device actions</string>
+    <string name="device_connected_dot">Connected now</string>
+    <string name="device_guest_of">Guest: %1$s</string>
+
+    <string name="guest_detail_shared_shelves">Shared shelves</string>
+    <string name="guest_detail_permissions">Permissions</string>
+    <string name="guest_detail_devices">Devices</string>
+    <string name="guest_delete_button">Delete guest</string>
+
+    <string name="backup_last_card">Last backup</string>
+    <string name="backup_never_card">No backup yet</string>
+    <string name="backup_create_button">Create backup</string>
+    <string name="backup_restore_button">Restore from file</string>
+
+    <string name="book_details_title">Book details</string>
+    <string name="book_change_cover">Change cover</string>
+
+    <plurals name="shelf_count_books">
+        <item quantity="one">%d book</item>
+        <item quantity="other">%d books</item>
+    </plurals>
+    <string name="shelves_empty_hint">There are no shelves yet. Create one with New shelf.</string>
+    <string name="shelf_new_button">New shelf</string>
+    <string name="shelves_reorder">Reorder</string>
+    <string name="shelves_reorder_done">Done</string>
+    <string name="shelf_move_up_desc">Move up</string>
+    <string name="shelf_move_down_desc">Move down</string>
+    <string name="shelf_rename_title">Rename shelf</string>
+    <string name="shelf_new_title">New shelf</string>
+    <string name="shelf_name_label">Name</string>
+    <string name="shelf_options">Shelf actions</string>
+</resources>

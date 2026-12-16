@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window background before Compose draws: the "surface" token (docs/design/tokens.json), light. -->
+    <color name="leggio_window">#FCF8F3</color>
+    <style name="Theme.Leggio" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/leggio_window</item>
+    </style>
+</resources>

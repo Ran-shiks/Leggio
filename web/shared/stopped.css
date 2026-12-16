@@ -1,0 +1,56 @@
+/* The server-stopped page (see components/stoppedPage.ts); colours come from the dark tokens (.theme-dark). */
+.stopped-page {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font: var(--type-body-large-weight) var(--type-body-large-size) var(--font-sans);
+}
+
+.stopped-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
+  box-sizing: border-box;
+  width: min(100%, 420px);
+  padding: var(--space-xxl) var(--space-xl);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-status-card);
+  background: var(--color-surface-container);
+  text-align: center;
+}
+
+.stopped-card h1 {
+  margin: 0;
+  font-family: var(--type-headline-small-font);
+  font-size: var(--type-headline-small-size);
+  line-height: var(--type-headline-small-line);
+  font-weight: var(--type-headline-small-weight);
+}
+
+.stopped-card p {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+}
+
+.stopped-card button {
+  min-height: 48px;
+  padding: 0 var(--space-xl);
+  border: 0;
+  border-radius: var(--radius-field);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: var(--type-label-large-weight) var(--type-label-large-size) var(--font-sans);
+  cursor: pointer;
+}
+
+.stopped-card button:focus-visible {
+  outline: 2px solid var(--color-on-surface);
+  outline-offset: 2px;
+}
