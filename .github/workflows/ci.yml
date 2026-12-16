@@ -186,12 +186,16 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
+          ram-size: 4096M
+          heap-size: 576M
+          cores: 2
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           # A fresh emulator shows "Viewing full screen" the first time the reader hides the system bars,
           # and the first Back press only dismisses it: confirm it once, like a used phone has.
           script: |
+            adb shell settings put global hide_error_dialogs 1
             adb shell settings put secure immersive_mode_confirmations confirmed
-            cd android && ./gradlew connectedCheck --console=plain || { python3 ../scripts/ci-failed-tests.py; exit 1; }
+            cd android && ./gradlew connectedCheck --console=plain || { python3 ../scripts/ci-failed-tests.py; bash ../scripts/ci-emulator-diagnostics.sh; exit 1; }
       - name: Reports
         if: failure()
         uses: actions/upload-artifact@v4
@@ -200,4 +204,5 @@ jobs:
           path: |
             android/app/build/reports
             android/app/build/outputs/androidTest-results
+            android/app/build/ci-screen.png
           if-no-files-found: ignore
