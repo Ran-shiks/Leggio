@@ -101,6 +101,13 @@ ciascuno: esporta `ANDROID_SERIAL=emulator-5554` (o il tuo emulatore) prima di l
 unitari, traduzioni, temi, test del browser contro il server demo) e **kotlin** (`./gradlew check` e APK di debug) a
 ogni push e pull request; **emulator** (test delle schermate) solo su `main`, ogni notte e a richiesta, perché è lento.
 
+### Release
+
+Un tag che inizia con `v` (per esempio `git tag -a v1.0.1 -m "Leggio 1.0.1" && git push origin v1.0.1`) lancia
+`.github/workflows/release.yml`: costruisce l'APK con la versione del tag e pubblica una release con `leggio-<tag>.apk` e
+la sua somma SHA-256. Un tag con un trattino (`v1.1.0-rc1`) è una pre-release. Per un tag già esistente: Actions → Release →
+Run workflow. L'APK è firmato con la chiave di debug: va bene per installarlo a mano, non per Play Store.
+
 ## Sicurezza in breve
 
 - Il server è raggiungibile solo dalla rete locale ed è acceso solo quando lo avvii; si spegne da solo dopo un periodo

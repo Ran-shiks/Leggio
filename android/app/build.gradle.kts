@@ -11,8 +11,9 @@ android {
         applicationId = "app.leggio"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        // A release build passes the tag version (-PappVersionName=1.0.0 -PappVersionCode=10000); otherwise the defaults.
+        versionCode = (findProperty("appVersionCode") as String?)?.toInt() ?: 1
+        versionName = (findProperty("appVersionName") as String?) ?: "0.1.0"
         testInstrumentationRunner = "app.leggio.test.LeggioTestRunner"
     }
     buildFeatures { compose = true }
