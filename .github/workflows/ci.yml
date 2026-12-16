@@ -40,7 +40,12 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - name: Android platform
-        run: yes | sdkmanager --licenses >/dev/null || true; sdkmanager "$ANDROID_PLATFORM"
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKM" ] || SDKM="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -1)"
+          echo "using $SDKM"
+          yes | "$SDKM" --licenses >/dev/null || true
+          "$SDKM" "$ANDROID_PLATFORM"
       - run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
       - run: npm ci
         working-directory: web
@@ -97,7 +102,12 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - name: Android platform
-        run: yes | sdkmanager --licenses >/dev/null || true; sdkmanager "$ANDROID_PLATFORM"
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKM" ] || SDKM="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -1)"
+          echo "using $SDKM"
+          yes | "$SDKM" --licenses >/dev/null || true
+          "$SDKM" "$ANDROID_PLATFORM"
       - run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
       - run: npm ci
         working-directory: web
@@ -145,7 +155,12 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - name: Android platform
-        run: yes | sdkmanager --licenses >/dev/null || true; sdkmanager "$ANDROID_PLATFORM"
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKM" ] || SDKM="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -1)"
+          echo "using $SDKM"
+          yes | "$SDKM" --licenses >/dev/null || true
+          "$SDKM" "$ANDROID_PLATFORM"
       - run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
       - run: npm ci
         working-directory: web
