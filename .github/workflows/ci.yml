@@ -113,7 +113,10 @@ jobs:
       - run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
       - run: npm ci
         working-directory: web
-      - run: python3 features/fixtures/make_fixtures.py
+      - run: |
+          python3 features/fixtures/make_fixtures.py
+          python3 features/fixtures/make_fixtures_t3.py
+          python3 features/fixtures/make_fixtures_ui.py
       - name: Check (domain and server scenarios, unit tests, ktlint, lint)
         run: ./gradlew check --console=plain
         working-directory: android
