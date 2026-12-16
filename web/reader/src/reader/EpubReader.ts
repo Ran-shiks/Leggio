@@ -47,6 +47,7 @@ export class EpubReader implements BookReader {
     position: () => this.position?.locator ?? null,
     goToCfi: async (cfi: string) => {
       this.jumpTarget = null;
+      this.releaseHold();
       await this.view.goTo(cfi);
     },
   });
@@ -69,6 +70,11 @@ export class EpubReader implements BookReader {
   private sectionIndex = 0;
   private marked: string[] = [];
   private hitCfis: string[] = [];
+  /** True while a re-flow is in progress: relocations are held and the passage in `anchorCfi` is restored at the end. */
+  private holding = false;
+  private anchorCfi: string | null = null;
+  private heldRelocate: unknown = null;
+  private pendingRelayouts = 0;
 
   async open(book: BookInfo, container: HTMLElement, start: Locator | null): Promise<void> {
     const response = await fetch(book.fileUrl);
@@ -104,6 +110,10 @@ export class EpubReader implements BookReader {
   }
 
   private onRelocate(detail): void {
+    if (this.holding) {
+      this.heldRelocate = detail; // an intermediate page of a layout that is still changing
+      return;
+    }
     const { index, range } = detail;
     const bounds: number[] = this.view.getSectionFractions();
     const sectionStart = bounds[index] ?? 0;
@@ -134,16 +144,19 @@ export class EpubReader implements BookReader {
   }
 
   next() {
+    this.releaseHold();
     this.jumpTarget = null;
     this.turning = true;
     return this.view.next();
   }
   prev() {
+    this.releaseHold();
     this.jumpTarget = null;
     this.turning = true;
     return this.view.prev();
   }
   async goToFraction(fraction: number) {
+    this.releaseHold();
     this.jumpTarget = fraction;
     await this.view.goToFraction(fraction);
   }
@@ -196,12 +209,51 @@ export class EpubReader implements BookReader {
   async applySettings(settings: ReaderSettings): Promise<void> {
     this.settings = settings;
     if (!this.view?.renderer) return;
-    const cfi = this.position?.locator.epub?.cfi;
-    this.styleRenderer();
-    if (this.ready && cfi) {
-      this.jumpTarget = null;
-      await this.view.goTo(cfi);
+    await this.relayout(() => this.styleRenderer());
+  }
+
+  /**
+   * Changes that move the text (style, margins, column width) re-flow the page. The passage on screen is
+   * captured BEFORE the first change of a burst, the relocations of the re-flow are held back, and when the
+   * layout has settled the passage is shown again: the result does not depend on how fast the layout runs.
+   */
+  private async relayout(change: () => void): Promise<void> {
+    if (!this.ready) return change();
+    if (!this.holding) {
+      this.holding = true;
+      this.anchorCfi = this.position?.locator.epub?.cfi ?? null;
     }
+    this.pendingRelayouts++;
+    change();
+    await this.layoutSettled();
+    if (--this.pendingRelayouts > 0) return; // the last change of the burst restores the passage
+    if (this.anchorCfi) {
+      this.jumpTarget = null;
+      await this.view.goTo(this.anchorCfi);
+    }
+    if (this.pendingRelayouts > 0) return;
+    this.holding = false;
+    this.anchorCfi = null;
+    const held = this.heldRelocate;
+    this.heldRelocate = null;
+    if (held) this.onRelocate(held);
+  }
+
+  /** The reader goes somewhere else on purpose: the passage held for a re-flow is no longer wanted. */
+  private releaseHold(): void {
+    this.holding = false;
+    this.anchorCfi = null;
+    this.heldRelocate = null;
+  }
+
+  /** The book's fonts are loaded and the browser has laid the page out again (never waits more than 300 ms). */
+  private async layoutSettled(): Promise<void> {
+    const doc: Document | undefined = this.view.renderer.getContents?.()[0]?.doc;
+    const frames = new Promise<void>((done) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => done())),
+    );
+    const fonts: Promise<unknown> = doc?.fonts?.ready ?? Promise.resolve();
+    await Promise.race([Promise.all([fonts, frames]), new Promise((done) => setTimeout(done, 300))]);
   }
 
   private embedded = new Set<string>();
@@ -223,6 +275,7 @@ export class EpubReader implements BookReader {
   private async crossSection(down: boolean): Promise<void> {
     const r = this.view.renderer;
     this.wheelBusy = true;
+    this.releaseHold();
     this.jumpTarget = null;
     try {
       await (down ? r.next() : r.prev());
@@ -246,11 +299,16 @@ export class EpubReader implements BookReader {
     renderer.setStyles?.(bookCss(this.settings, [...this.embedded]));
   }
 
+  private inlineSize(): string {
+    const width = this.container.clientWidth || window.innerWidth;
+    return `${Math.max(200, Math.round(width * (1 - 2 * MARGIN_RATIO[this.settings.margins])))}px`;
+  }
+
   private applyMargins(): void {
     if (!this.view?.renderer) return;
-    const width = this.container.clientWidth || window.innerWidth;
-    const inline = Math.max(200, Math.round(width * (1 - 2 * MARGIN_RATIO[this.settings.margins])));
-    this.view.renderer.setAttribute('max-inline-size', `${inline}px`);
+    // The same value would still make foliate lay the page out again.
+    if (this.view.renderer.getAttribute('max-inline-size') !== this.inlineSize())
+      this.view.renderer.setAttribute('max-inline-size', this.inlineSize());
   }
 
   async toc(): Promise<TocItem[]> {
@@ -273,6 +331,7 @@ export class EpubReader implements BookReader {
   async goToTocItem(id: string): Promise<void> {
     const entry = this.tocItems.find((e) => e.item.id === id);
     if (!entry) return;
+    this.releaseHold();
     this.jumpTarget = null;
     await this.view.goTo(entry.href);
   }
@@ -315,6 +374,7 @@ export class EpubReader implements BookReader {
   }
 
   async goToHit(hit: SearchHit): Promise<void> {
+    this.releaseHold();
     this.jumpTarget = null;
     await this.view.goTo(hit.target as string);
   }

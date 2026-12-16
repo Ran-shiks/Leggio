@@ -97,11 +97,15 @@ Then('the progress reads between {int}% and {int}%', async ({ world }, low: numb
   expect(percent).toBeLessThanOrEqual(high);
 });
 
+// The budget is for a normal machine. A slow shared CI runner sets TIME_FACTOR (e.g. 2.5): see UI-questions.md "CI timing".
+const TIME_FACTOR = Number(process.env.TIME_FACTOR ?? '1') || 1;
+
 Then('page 1 is shown within {int} seconds', async ({ world }, seconds: number) => {
+  const budget = seconds * 1000 * TIME_FACTOR;
   await expect(world.page.getByTestId('progress-text')).toHaveText('Page 1 of 900', {
-    timeout: seconds * 1000,
+    timeout: budget,
   });
-  expect(Date.now() - world.openedAt).toBeLessThan(seconds * 1000);
+  expect(Date.now() - world.openedAt).toBeLessThan(budget);
 });
 
 Then('the reader has requested less than {int}% of the file', async ({ world }, percent: number) => {

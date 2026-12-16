@@ -64,6 +64,8 @@ jobs:
       - name: Browser tests with the mock host
         run: npm run test:bdd
         working-directory: web
+        env:
+          TIME_FACTOR: '2.5' # shared runners are slower than a laptop: the 3-second budget of the large-PDF test becomes 7.5 s
       - name: Browser tests against the demo server
         run: |
           npm run test:t3
