@@ -187,7 +187,11 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: cd android && ./gradlew connectedCheck --console=plain || { python3 ../scripts/ci-failed-tests.py; exit 1; }
+          # A fresh emulator shows "Viewing full screen" the first time the reader hides the system bars,
+          # and the first Back press only dismisses it: confirm it once, like a used phone has.
+          script: |
+            adb shell settings put secure immersive_mode_confirmations confirmed
+            cd android && ./gradlew connectedCheck --console=plain || { python3 ../scripts/ci-failed-tests.py; exit 1; }
       - name: Reports
         if: failure()
         uses: actions/upload-artifact@v4
