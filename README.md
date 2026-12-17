@@ -55,9 +55,11 @@ host) sono in `DESIGN.md`.
 ## Requisiti
 
 - JDK 17, Android SDK (compileSdk 37.2, minSdk 26), Node.js, Python 3, un emulatore o un telefono Android 8.0+.
-- `scripts/env.sh` imposta `JAVA_HOME` e `ANDROID_HOME` con i percorsi di Homebrew su macOS; su altre macchine
-  esporta le due variabili prima di usare gli script. Crea `android/local.properties` con `sdk.dir=...`
-  (il file non è nel repository).
+- Gli script (`scripts/check.sh`, `scripts/demo-server.sh`) hanno bisogno delle variabili `JAVA_HOME` e `ANDROID_HOME`.
+  Se sono già impostate vengono usate così come sono; altrimenti `scripts/env.sh` prova i percorsi di Homebrew su
+  macOS. Su Linux o Windows basta esportarle prima di lanciare gli script.
+- Aprendo `android/` con Android Studio, il file `android/local.properties` (con `sdk.dir=...`) viene creato da solo.
+  Non è nel repository.
 
 ## Provare e costruire
 
