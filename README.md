@@ -5,6 +5,14 @@ rete locale: lo stesso libro, con le stesse note e la stessa posizione di lettur
 Wi-Fi di casa o sull'hotspot del telefono. Il telefono è l'unica fonte di verità: non c'è cloud, non c'è account, l'app
 non chiama mai internet.
 
+L'obiettivo del progetto è stato quello di capire come dirigere al meglio claude code al fine di costruire un applicazione
+dall'intent iniziale fino alla fase di deployment. In particolare:
+• Pianificazione e requisiti: brainstorming attraverso la skill /grillme
+• Progettazione: architettura, flussi e componenti.
+• Sviluppo: scrittura del codice attraverso l'uso di agents.
+• Testing e QA: verifica funzionale, sicurezza e correzione bug.
+• Rilascio (deployment): messa in produzione e distribuzione continua.
+
 ## Cosa fa
 
 **Sul telefono**
