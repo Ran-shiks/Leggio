@@ -1,142 +1,142 @@
 # Leggio
 
-Leggio è un'app Android per leggere libri **EPUB** e **PDF** sul telefono. Con un tocco avvia un piccolo server nella
-rete locale: lo stesso libro, con le stesse note e la stessa posizione di lettura, si apre dal browser di un PC sul
-Wi-Fi di casa o sull'hotspot del telefono. Il telefono è l'unica fonte di verità: non c'è cloud, non c'è account, l'app
-non chiama mai internet.
+Leggio is an Android app for reading **EPUB** and **PDF** books on your phone. With one tap it starts a small server on
+the local network: the same book, with the same notes and the same reading position, opens from the browser of a PC on
+your home Wi-Fi or on the phone's hotspot. The phone is the only source of truth: there is no cloud, no account, and the
+app never calls the internet.
 
-L'obiettivo del progetto è stato quello di capire come dirigere al meglio claude code al fine di costruire un applicazione
-dall'intent iniziale fino alla fase di deployment. In particolare:
-• Pianificazione e requisiti: brainstorming attraverso la skill /grillme
-• Progettazione: architettura, flussi e componenti.
-• Sviluppo: scrittura del codice attraverso l'uso di agents.
-• Testing e QA: verifica funzionale, sicurezza e correzione bug.
-• Rilascio (deployment): messa in produzione e distribuzione continua.
+The goal of the project was to learn how best to direct Claude Code to build an application from the initial intent all
+the way to deployment. In particular:
+• Planning and requirements: brainstorming through the /grillme skill.
+• Design: architecture, flows and components.
+• Development: writing the code through the use of agents.
+• Testing and QA: functional verification, security and bug fixing.
+• Release (deployment): going to production and continuous delivery.
 
-## Cosa fa
+## What it does
 
-**Sul telefono**
-- Importa EPUB e PDF (anche condividendoli da altre app), con riconoscimento dei duplicati, scaffali e ricerca.
-- Legge con temi (chiaro, scuro, seppia), caratteri, margini, scorrimento a pagine o continuo, gesti per girare pagina,
-  zoom e ritaglio dei margini per i PDF; indice, ricerca nel libro, tempo rimasto nel capitolo; ricorda la posizione.
-- Evidenzia in cinque colori con nomi personalizzabili, note, segnalibri; pannello delle annotazioni con filtri;
-  esporta le annotazioni in Markdown.
+**On the phone**
+- Imports EPUB and PDF files (including by sharing them from other apps), with duplicate detection, shelves and search.
+- Reads with themes (light, dark, sepia), fonts, margins, paged or continuous scrolling, page-turn gestures, and zoom
+  and margin cropping for PDFs; table of contents, in-book search, time left in the chapter; remembers your position.
+- Highlights in five colors with customizable names, notes, bookmarks; an annotations panel with filters;
+  exports annotations to Markdown.
 
-**Dal PC (server locale)**
-- Ingresso con un codice di 6 cifre e approvazione di ogni dispositivo dal telefono.
-- Biblioteca, lettura, annotazioni e gestione dal browser, sincronizzate in tempo reale con il telefono.
-- Area di lettura proporzionale allo schermo e regolabile, note a margine o elenco, scorciatoie da tastiera.
-- Coda offline: se la rete cade i cambiamenti restano in attesa e vengono inviati al ritorno.
+**From the PC (local server)**
+- Sign-in with a 6-digit code and approval of each device from the phone.
+- Library, reading, annotations and management from the browser, synchronized in real time with the phone.
+- Reading area proportional to the screen and adjustable, margin notes or list view, keyboard shortcuts.
+- Offline queue: if the network drops, changes are held and sent when it returns.
 
-**Ospiti**
-- Altre persone entrano come ospiti, vedono solo gli scaffali che condividi, hanno posizione e note proprie.
-- Tu puoi mostrare le loro note accanto alle tue, in sola lettura.
-- Permessi di download e caricamento per ogni ospite, spenti di default.
+**Guests**
+- Other people join as guests, see only the shelves you share, and have their own position and notes.
+- You can show their notes next to yours, read-only.
+- Download and upload permissions for each guest, off by default.
 
-**Robustezza**
-- Spegnimento per inattività con avviso 2 minuti prima, backup e ripristino (anche su un altro telefono),
-  richiesta di esclusione dal risparmio batteria, italiano e inglese.
+**Robustness**
+- Shutdown on inactivity with a warning 2 minutes before, backup and restore (even on another phone),
+  request for battery-saver exemption, Italian and English.
 
-## Come è fatto
+## How it is built
 
 ```text
 leggio/
-├── android/        progetto Gradle
-│   ├── app/        interfaccia Compose, servizio in primo piano, WebView e ponte con il lettore web
-│   ├── core/       logica di dominio, Kotlin puro (nessun import Android)
-│   ├── data/       database Room e file, implementa le interfacce di core
-│   └── server/     server Ktor, Kotlin puro
+├── android/        Gradle project
+│   ├── app/        Compose UI, foreground service, WebView and bridge to the web reader
+│   ├── core/       domain logic, pure Kotlin (no Android imports)
+│   ├── data/       Room database and files, implements the core interfaces
+│   └── server/     Ktor server, pure Kotlin
 ├── web/            TypeScript + Vite
-│   ├── reader/     lettore condiviso (foliate-js per EPUB, pdf.js per PDF) e interfaccia Host
-│   ├── library/    pagine solo browser: ingresso, biblioteca, caricamento, gestione
-│   └── tests/      test dei browser (Playwright, playwright-bdd)
-├── features/       le user story in Gherkin e gli script che generano i libri di prova
-├── docs/design/    colori, caratteri e logo (tokens.json è la fonte dei temi Android e web)
-├── scripts/        env.sh, check.sh, demo-server.sh e controlli di coerenza
-└── DESIGN.md       decisioni, architettura e contratti (modello dati, API, eventi) – in italiano
+│   ├── reader/     shared reader (foliate-js for EPUB, pdf.js for PDF) and the Host interface
+│   ├── library/    browser-only pages: sign-in, library, upload, management
+│   └── tests/      browser tests (Playwright, playwright-bdd)
+├── features/       user stories in Gherkin and the scripts that generate the test books
+├── docs/design/    colors, fonts and logo (tokens.json is the source of the Android and web themes)
+├── scripts/        env.sh, check.sh, demo-server.sh and consistency checks
+└── DESIGN.md       decisions, architecture and contracts (data model, API, events) – in Italian
 ```
 
-Lo stesso lettore web gira nella WebView dell'app (tramite `AndroidHost`) e nel browser (tramite `HttpHost`): per i
-test c'è anche un `TestHost` in memoria. I contratti tra le parti (formato del locator, API HTTP, eventi, messaggi
-host) sono in `DESIGN.md`.
+The same web reader runs in the app's WebView (through `AndroidHost`) and in the browser (through `HttpHost`); for
+tests there is also an in-memory `TestHost`. The contracts between the parts (locator format, HTTP API, events, host
+messages) are in `DESIGN.md`.
 
-## Requisiti
+## Requirements
 
-- JDK 17, Android SDK (compileSdk 37.2, minSdk 26), Node.js, Python 3, un emulatore o un telefono Android 8.0+.
-- Gli script (`scripts/check.sh`, `scripts/demo-server.sh`) hanno bisogno delle variabili `JAVA_HOME` e `ANDROID_HOME`.
-  Se sono già impostate vengono usate così come sono; altrimenti `scripts/env.sh` prova i percorsi di Homebrew su
-  macOS. Su Linux o Windows basta esportarle prima di lanciare gli script.
-- Aprendo `android/` con Android Studio, il file `android/local.properties` (con `sdk.dir=...`) viene creato da solo.
-  Non è nel repository.
+- JDK 17, Android SDK (compileSdk 37.2, minSdk 26), Node.js, Python 3, an emulator or an Android 8.0+ phone.
+- The scripts (`scripts/check.sh`, `scripts/demo-server.sh`) need the `JAVA_HOME` and `ANDROID_HOME` variables.
+  If they are already set they are used as they are; otherwise `scripts/env.sh` tries the Homebrew paths on
+  macOS. On Linux or Windows, just export them before running the scripts.
+- When you open `android/` with Android Studio, the `android/local.properties` file (with `sdk.dir=...`) is created
+  automatically. It is not in the repository.
 
-## Provare e costruire
+## Try it and build it
 
 ```bash
 . scripts/env.sh
-python3 features/fixtures/make_fixtures.py        # libri di prova generati (nessun libro protetto da copyright)
+python3 features/fixtures/make_fixtures.py        # generated test books (no copyrighted books)
 python3 features/fixtures/make_fixtures_t3.py
 python3 features/fixtures/make_fixtures_ui.py
 (cd web && npm install)
 
-cd android && ./gradlew :app:assembleDebug       # costruisce anche il lettore web (npm run build:all)
+cd android && ./gradlew :app:assembleDebug       # also builds the web reader (npm run build:all)
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Server di prova sul computer, con dati demo (usato dai test web):
+Test server on your computer, with demo data (used by the web tests):
 
 ```bash
-scripts/demo-server.sh        # http://127.0.0.1:18080, codice 482913
+scripts/demo-server.sh        # http://127.0.0.1:18080, code 482913
 ```
 
-## Test
+## Tests
 
 ```bash
-scripts/check.sh --no-ui   # web, Kotlin, traduzioni e coerenza dei temi
-scripts/check.sh           # come sopra, più le schermate dell'app su emulatore
+scripts/check.sh --no-ui   # web, Kotlin, translations and theme consistency
+scripts/check.sh           # same as above, plus the app screens on an emulator
 ```
 
-Con **più dispositivi collegati** i test su dispositivo girano su tutti e **cancellano i dati dell'app** su
-ciascuno: esporta `ANDROID_SERIAL=emulator-5554` (o il tuo emulatore) prima di lanciarli.
+With **multiple devices connected**, the on-device tests run on all of them and **erase the app's data** on
+each one: export `ANDROID_SERIAL=emulator-5554` (or your emulator) before running them.
 
-| Livello | Cosa verifica | Comando |
+| Level | What it verifies | Command |
 | --- | --- | --- |
-| `@domain` | regole di dominio (Cucumber-JVM, in memoria) | `./gradlew :core:test` |
-| `@server` | API, accessi, eventi, sincronizzazione (Ktor in processo) | `./gradlew :server:test` |
-| `@web` | lettore e pagine nel browser (Playwright) | `cd web && npm run test:bdd`, `test:t3` … `test:t5` |
-| `@ui` | schermate dell'app su emulatore (Compose test) | `./gradlew :app:connectedDebugAndroidTest` |
+| `@domain` | domain rules (Cucumber-JVM, in memory) | `./gradlew :core:test` |
+| `@server` | API, sign-in, events, synchronization (in-process Ktor) | `./gradlew :server:test` |
+| `@web` | reader and pages in the browser (Playwright) | `cd web && npm run test:bdd`, `test:t3` … `test:t5` |
+| `@ui` | app screens on an emulator (Compose test) | `./gradlew :app:connectedDebugAndroidTest` |
 
-### Integrazione continua
+### Continuous integration
 
-`.github/workflows/ci.yml` lancia su GitHub gli stessi controlli di `scripts/check.sh`, in tre job: **web** (lint, test
-unitari, traduzioni, temi, test del browser contro il server demo) e **kotlin** (`./gradlew check` e APK di debug) a
-ogni push e pull request; **emulator** (test delle schermate) solo su `main`, ogni notte e a richiesta, perché è lento.
+`.github/workflows/ci.yml` runs the same checks as `scripts/check.sh` on GitHub, in three jobs: **web** (lint, unit
+tests, translations, themes, browser tests against the demo server) and **kotlin** (`./gradlew check` and debug APK) on
+every push and pull request; **emulator** (screen tests) only on `main`, nightly and on demand, because it is slow.
 
 ### Release
 
-Un tag che inizia con `v` (per esempio `git tag -a v1.0.1 -m "Leggio 1.0.1" && git push origin v1.0.1`) lancia
-`.github/workflows/release.yml`: costruisce l'APK con la versione del tag e pubblica una release con `leggio-<tag>.apk` e
-la sua somma SHA-256. Un tag con un trattino (`v1.1.0-rc1`) è una pre-release. Per un tag già esistente: Actions → Release →
-Run workflow. L'APK è firmato con la chiave di debug: va bene per installarlo a mano, non per Play Store.
+A tag starting with `v` (for example `git tag -a v1.0.1 -m "Leggio 1.0.1" && git push origin v1.0.1`) triggers
+`.github/workflows/release.yml`: it builds the APK with the tag's version and publishes a release with `leggio-<tag>.apk`
+and its SHA-256 checksum. A tag with a hyphen (`v1.1.0-rc1`) is a pre-release. For an existing tag: Actions → Release →
+Run workflow. The APK is signed with the debug key: fine for manual installation, not for the Play Store.
 
-## Sicurezza in breve
+## Security in brief
 
-- Il server è raggiungibile solo dalla rete locale ed è acceso solo quando lo avvii; si spegne da solo dopo un periodo
-  di inattività.
-- Si entra con un codice di 6 cifre che cambia a ogni avvio, e ogni nuovo dispositivo va approvato sul telefono.
-  Del segreto del dispositivo si conserva solo l'impronta SHA-256; il cookie di sessione è `HttpOnly` e `SameSite=Strict`.
-- Una sola tabella di autorizzazioni, con rifiuto di default, decide chi può fare cosa; gli ospiti non possono né
-  approvare né promuovere nessuno via rete (solo dal telefono).
-- Nei libri gli script e le risorse remote sono bloccati da una Content Security Policy.
-- Limiti noti, accettati: la rete locale è in chiaro (HTTP), senza TLS; vedi `DESIGN.md`, «Limiti noti».
+- The server is reachable only from the local network and is on only when you start it; it shuts itself off after a
+  period of inactivity.
+- You sign in with a 6-digit code that changes at every start, and every new device must be approved on the phone.
+  Only the SHA-256 fingerprint of the device secret is stored; the session cookie is `HttpOnly` and `SameSite=Strict`.
+- A single authorization table, deny by default, decides who can do what; guests cannot approve or promote anyone over
+  the network (only from the phone).
+- Scripts and remote resources inside books are blocked by a Content Security Policy.
+- Known, accepted limits: the local network is in the clear (HTTP), without TLS; see `DESIGN.md`, "Limiti noti".
 
-## Limiti noti
+## Known limitations
 
-- Il tipo di servizio in primo piano (`specialUse`) e il riconoscimento dell'indirizzo hotspot sono scelti dalla
-  documentazione Android e vanno confermati su telefoni veri.
-- Esistono solo italiano e inglese; altre lingue ricadono sull'inglese.
+- The foreground service type (`specialUse`) and the hotspot address detection were chosen from the Android
+  documentation and still need to be confirmed on real phones.
+- Only Italian and English exist; other languages fall back to English.
 
-## Licenza
+## License
 
-Nessuna licenza è stata ancora scelta: finché non ne aggiungi una (per esempio un file `LICENSE`), tutti i diritti
-restano riservati all'autore. Le librerie incluse (foliate-js, pdf.js) hanno le proprie licenze, nelle rispettive
-cartelle sotto `web/reader/vendor/`.
+No license has been chosen yet: until you add one (for example a `LICENSE` file), all rights remain reserved to the
+author. The bundled libraries (foliate-js, pdf.js) have their own licenses, in their respective folders under
+`web/reader/vendor/`.
